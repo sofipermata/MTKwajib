@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petualangan Limit Aljabar</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;color:#1d2a44;min-height:100vh;background:linear-gradient(#5bb8ff,#c9f1ff 55%,#8fd18a 55%,#4f9f55);overflow-x:hidden}
+.cl{position:fixed;font-size:52px;opacity:.85;animation:mv 40s linear infinite;pointer-events:none;z-index:0}
+@keyframes mv{from{left:-80px}to{left:105%}}
+#top{position:sticky;top:0;z-index:5;display:none;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 14px;background:#1d2a44;color:#fff;font-weight:600}
+#top button{background:#ffd23f;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:700}
+.scr{display:none;position:relative;z-index:1;max-width:900px;margin:0 auto;padding:16px}
+.scr.on{display:block;animation:pop .35s}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}
+.card{background:#fffffff2;border-radius:18px;padding:18px;box-shadow:0 6px 0 #0002;margin-bottom:14px}
+h1{font-size:clamp(26px,6vw,44px);margin:6px 0;text-align:center}h2{margin:4px 0 10px}
+.big{font-size:70px;text-align:center}
+.btn{display:block;width:100%;margin:8px 0;padding:13px;border:0;border-radius:12px;background:#ff7a3d;color:#fff;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #b4501f;transition:.1s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(3px);box-shadow:none}.btn.g{background:#2fa84f;box-shadow:0 4px 0 #1b7233}.btn.b{background:#3b7dff;box-shadow:0 4px 0 #2252b3}.btn.p{background:#8a4fff;box-shadow:0 4px 0 #5b2fb3}
+input,textarea{width:100%;padding:12px;font-size:16px;border:3px solid #3b7dff;border-radius:12px;font-family:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.node{border:0;border-radius:16px;padding:14px 8px;background:#fff;cursor:pointer;font-size:14px;font-weight:700;box-shadow:0 5px 0 #0003;position:relative}
+.node .i{font-size:42px;display:block}.node.lock{filter:grayscale(1);opacity:.6;cursor:not-allowed}.node.cur{outline:4px solid #ffd23f;animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.hero{position:absolute;top:-22px;right:-6px;font-size:30px}
+.hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-weight:700}
+.bar{height:16px;background:#ddd;border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#2fa84f,#8ee06b);transition:width .4s}
+.bar.hp i{background:linear-gradient(90deg,#e33,#ff9a3d)}
+.stage{display:flex;justify-content:space-around;align-items:flex-end;font-size:clamp(46px,12vw,80px);height:100px;background:linear-gradient(#bfe9ff,#9be08e);border-radius:14px;overflow:hidden}
+.atk{animation:atk .5s}.hit{animation:hit .5s}.sh{animation:sh .4s}
+@keyframes atk{50%{transform:translateX(70px) scale(1.2)}}
+@keyframes hit{30%{transform:rotate(25deg) scale(.8);filter:brightness(2)}}
+@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.q{font-size:clamp(18px,4.5vw,26px);padding:12px;text-align:center;line-height:2}
+.lm{font-weight:700}.lm sub{font-size:.6em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .2em;line-height:1.3}.fr i{font-style:normal;border-bottom:2px solid currentColor;padding:0 .3em}.fr b{font-weight:inherit;padding:0 .3em}
+.opt{display:block;width:100%;margin:7px 0;padding:12px;border:3px solid #3b7dff;background:#fff;border-radius:12px;font-size:19px;cursor:pointer;text-align:left}
+.opt:hover:not(:disabled){background:#eaf1ff}.opt.ok{background:#b9f5c6;border-color:#2fa84f;animation:pop .4s}.opt.no{background:#ffc9c9;border-color:#e33;animation:sh .4s}
+.fb{padding:12px;border-radius:12px;margin-top:10px;line-height:1.6}.fb.ok{background:#dcfbe3}.fb.no{background:#ffe3e3}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#modal.on{display:flex}#modal .card{max-width:480px;width:100%;text-align:center}
+#toast{position:fixed;top:60px;right:10px;z-index:30;background:#ffd23f;padding:10px 14px;border-radius:12px;font-weight:700;display:none;box-shadow:0 4px 0 #0004}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.tabs button{flex:1;min-width:110px;padding:8px;border:0;border-radius:10px;background:#dfe8ff;cursor:pointer;font-weight:700}.tabs button.on{background:#3b7dff;color:#fff}
+.box{background:#fff7d6;border-left:6px solid #ffb400;padding:8px 12px;margin:8px 0;border-radius:8px;line-height:1.9}
+.ach{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:#eee;margin:6px 0;filter:grayscale(1);opacity:.6}.ach.got{background:#fff3b0;filter:none;opacity:1}.ach span{font-size:32px}
+.rate button{width:44px;height:44px;margin:3px;border-radius:50%;border:3px solid #8a4fff;background:#fff;font-weight:700;cursor:pointer}.rate button.on{background:#8a4fff;color:#fff}
+.fly{position:fixed;font-size:30px;pointer-events:none;z-index:40;animation:fl 1.3s forwards}@keyframes fl{to{transform:translateY(-220px) rotate(200deg);opacity:0}}
+</style></head><body>
+<div class="cl" style="top:40px">☁️</div><div class="cl" style="top:120px;animation-duration:60s">☁️</div>
+<div id="top"><span id="tn"></span><span id="ts"></span><span><button onclick="show('s-menu')">🏠 Menu</button> <button id="sb" onclick="togSnd()">🔊</button></span></div>
+<div id="toast"></div><div id="modal"><div class="card" id="mc"></div></div>
+
+<div class="scr on" id="s-start"><div class="card">
+<div class="big">🧙‍♂️⛰️🐉</div><h1>Petualangan Limit Aljabar</h1>
+<p style="text-align:center">Game belajar matematika SMA kelas XII. Taklukkan 6 level, kalahkan Final Boss!<br><small>🎓 Dibuat oleh <b>Sofi Permata</b> · XII.7</small></p>
+<label><b>Masukkan namamu, Petualang:</b></label><br><br>
+<input id="nm" maxlength="20" placeholder="Nama kamu..." onkeydown="if(event.key=='Enter')begin()">
+<button class="btn g" onclick="begin()">🚀 Mulai Petualangan</button></div></div>
+
+<div class="scr" id="s-menu"><div class="card"><h1>Menu Utama</h1><div class="big">🏕️</div>
+<button class="btn g" onclick="openMap()">🗺️ Mulai / Lanjut Petualangan</button>
+<button class="btn b" onclick="openMat()">📖 Materi Pembelajaran</button>
+<button class="btn p" onclick="show('s-goal')">🎯 Tujuan Pembelajaran</button>
+<button class="btn" onclick="openAch()">🏅 Pencapaian</button>
+<p style="text-align:center;margin:8px 0 0"><small>🎓 Media pembelajaran Limit Aljabar kelas XII · Dibuat oleh <b>Sofi Permata</b> (XII.7)</small></p></div></div>
+
+<div class="scr" id="s-goal"><div class="card"><h2>🎯 Tujuan Pembelajaran</h2><ul style="line-height:1.9">
+<li>Siswa mampu memahami konsep dasar limit fungsi aljabar.</li>
+<li>Siswa mampu menentukan nilai limit menggunakan metode substitusi langsung.</li>
+<li>Siswa mampu mengidentifikasi bentuk tak tentu.</li>
+<li>Siswa mampu menyelesaikan limit menggunakan metode pemfaktoran.</li>
+<li>Siswa mampu menyelesaikan limit menggunakan metode merasionalkan.</li>
+<li>Siswa mampu menerapkan konsep limit aljabar dalam berbagai permasalahan matematika.</li></ul>
+<button class="btn" onclick="show('s-menu')">⬅️ Kembali</button></div></div>
+
+<div class="scr" id="s-mat"><div class="card"><h2>📖 Materi Limit Aljabar</h2><div class="tabs" id="tabs"></div><div id="mbody"></div>
+<button class="btn" onclick="show('s-menu')">⬅️ Kembali</button></div></div>
+
+<div class="scr" id="s-ach"><div class="card"><h2>🏅 Pencapaian</h2><div id="alist"></div><button class="btn" onclick="show('s-menu')">⬅️ Kembali</button></div></div>
+
+<div class="scr" id="s-map"><div class="card"><h2>🗺️ Peta Petualangan</h2><p>Selesaikan level untuk membuka level berikutnya. Tiap level punya 3 nyawa.</p><div class="map" id="map"></div>
+<button class="btn" onclick="show('s-menu')">⬅️ Kembali</button></div></div>
+
+<div class="scr" id="s-game"><div class="card">
+<div class="hud"><span id="gl"></span><span id="gh"></span><span id="gsc"></span></div>
+<div class="bar" id="pb"><i id="pf"></i></div><div class="bar hp" id="hpb" style="display:none"><i id="hpf"></i></div>
+<div class="stage"><span id="hero">🧙‍♂️</span><span id="mon">🐌</span></div>
+<div class="q" id="qt"></div><div id="opts"></div><div id="fb"></div></div></div>
+
+<div class="scr" id="s-res"><div class="card" style="text-align:center"><div class="big">🏆</div><h1>Petualangan Selesai!</h1>
+<h2 id="rn"></h2><h2 id="rs"></h2><p id="rr"></p><div id="rach" style="text-align:left"></div>
+<button class="btn p" onclick="openRef()">📝 Isi Refleksi Pembelajaran</button>
+<button class="btn g" onclick="reset()">🔄 Main Lagi</button><button class="btn" onclick="show('s-menu')">🏠 Menu</button>
+<small>🎓 Dibuat oleh Sofi Permata · XII.7</small></div></div>
+
+<div class="scr" id="s-ref"><div class="card"><h2>📝 Refleksi Pembelajaran</h2><div id="rf"></div>
+<button class="btn g" onclick="sendRef()">✅ Kirim Refleksi</button></div></div>
+
+<script>
+const $=i=>document.getElementById(i),F=(n,d)=>`<span class=fr><i>${n}</i><b>${d}</b></span>`,Lm=(a,e,v='x')=>`<span class=lm>lim<sub>${v}→${a}</sub></span> ${e}`;
+const LV=[['Hutan Konsep','🌲','🐌','Pengenalan konsep limit'],['Sungai Substitusi','🏞️','🐊','Substitusi langsung'],['Gua Tak Tentu','🕳️','🦇','Bentuk tak tentu 0/0'],['Benteng Faktor','🏰','🤖','Pemfaktoran'],['Gunung Akar','🌋','👹','Merasionalkan'],['Final Boss','🐉','🐉','Soal campuran']];
+const Q=[
+{l:1,q:'Makna dari '+Lm('a','f(x) = L')+' adalah ...',o:['Nilai f(x) mendekati L ketika x mendekati a','Nilai f(a) pasti sama dengan L','Nilai x selalu sama dengan a','Nilai f(x) selalu nol'],a:0,e:'Limit menyatakan nilai yang <b>didekati</b> f(x) saat x mendekati a. Nilai f(a) tidak harus ada atau sama dengan L.'},
+{l:1,q:'Diketahui f(x) = 2x + 1. Saat x mendekati 2 (misal 1,99 dan 2,01), nilai f(x) mendekati ...',o:['5','4','3','6'],a:0,e:'f(1,99) = 4,98 dan f(2,01) = 5,02. Keduanya mendekati 5, jadi limitnya 5.'},
+{l:2,q:Lm('2','(3x² − 4x + 1)')+' = ...',o:['5','3','7','9'],a:0,e:'Substitusi x = 2: 3(4) − 4(2) + 1 = 12 − 8 + 1 = <b>5</b>.'},
+{l:2,q:Lm('3',F('2x + 3','x − 1'))+' = ...',o:[F(9,2),'3','9',F(9,4)],a:0,e:'Substitusi x = 3: (2·3 + 3)/(3 − 1) = 9/2. Penyebut tidak nol, jadi hasilnya 9/2.'},
+{l:3,q:'Substitusi langsung pada '+Lm('4',F('x² − 16','x − 4'))+' menghasilkan ...',o:['0/0 (bentuk tak tentu)','0','8','16'],a:0,e:'(4² − 16)/(4 − 4) = 0/0. Ini bentuk tak tentu, sehingga fungsi harus disederhanakan dahulu.'},
+{l:3,q:'Limit manakah yang berbentuk tak tentu 0/0 jika disubstitusi langsung?',o:[Lm('1',F('x² − 1','x − 1')),Lm('2',F('x + 1','x − 1')),Lm('3',F('x²','x + 1')),Lm('0',F('x + 5','x + 2'))],a:0,e:'Pilihan pertama: (1−1)/(1−1) = 0/0. Lainnya bernilai 3, 9/4, dan 5/2 (bukan tak tentu).'},
+{l:4,q:Lm('3',F('x² − 9','x − 3'))+' = ...',o:['6','0','3','9'],a:0,e:'x² − 9 = (x − 3)(x + 3). Coret (x − 3): limit = x + 3 = 3 + 3 = <b>6</b>.'},
+{l:4,q:Lm('2',F('x² − 5x + 6','x − 2'))+' = ...',o:['−1','1','0','5'],a:0,e:'x² − 5x + 6 = (x − 2)(x − 3). Setelah dicoret: x − 3 = 2 − 3 = <b>−1</b>.'},
+{l:5,q:Lm('4',F('x − 4','√x − 2'))+' = ...',o:['4','0','2','8'],a:0,e:'Kalikan sekawan (√x + 2): (x − 4)(√x + 2)/(x − 4) = √x + 2. Substitusi x = 4: 2 + 2 = <b>4</b>.'},
+{l:5,q:Lm('0',F('x','√(x + 9) − 3'))+' = ...',o:['6','3',F(1,6),'9'],a:0,e:'Kalikan sekawan (√(x+9) + 3): penyebut menjadi (x + 9) − 9 = x. Hasil: √(x+9) + 3 → 3 + 3 = <b>6</b>.'},
+{l:6,q:Lm('1',F('x² + x − 2','x² − 1'))+' = ...',o:[F(3,2),F(2,3),'3','0'],a:0,e:'(x + 2)(x − 1)/((x − 1)(x + 1)) = (x + 2)/(x + 1). Substitusi x = 1: 3/2.'},
+{l:6,q:Lm('2',F('√(x + 2) − 2','x − 2'))+' = ...',o:[F(1,4),F(1,2),'0','4'],a:0,e:'Kalikan sekawan: (x + 2 − 4)/((x − 2)(√(x+2) + 2)) = 1/(√(x+2) + 2). Substitusi x = 2: 1/4.'},
+{l:6,q:'Posisi robot (meter) pada detik ke-t adalah s(t) = '+F('t² − 1','t − 1')+'. Saat t mendekati 1 detik, posisi robot mendekati ...',o:['2 meter','0 meter','1 meter','tak terdefinisi'],a:0,e:'t² − 1 = (t − 1)(t + 1), sehingga s(t) = t + 1 untuk t ≠ 1. Limitnya 1 + 1 = <b>2 meter</b>.'}];
+const M=[['Pengertian','<div class=box><b>Limit</b> fungsi f(x) saat x mendekati a adalah nilai yang didekati f(x) ketika x sangat dekat dengan a (x ≠ a boleh, tidak harus sama).</div><p>Notasi: '+Lm('a','f(x) = L')+'<br>Dibaca: "limit f(x) untuk x mendekati a sama dengan L".</p><p>Limit ada jika limit kiri = limit kanan: '+Lm('a⁻','f(x)')+' = '+Lm('a⁺','f(x)')+'.</p><div class=box><b>Contoh:</b> f(x) = 2x + 1, x → 2. Dari kiri f(1,99) = 4,98; dari kanan f(2,01) = 5,02. Jadi limitnya 5.</div>'],
+['Substitusi','<div class=box>Jika f(a) terdefinisi (bukan 0/0 atau pembagian nol), maka '+Lm('a','f(x)')+' = f(a).</div><b>Contoh 1:</b> '+Lm('2','(3x² − 4x + 1)')+'<br>= 3(2)² − 4(2) + 1 = 12 − 8 + 1 = <b>5</b><br><br><b>Contoh 2:</b> '+Lm('3',F('2x + 3','x − 1'))+' = '+F('2(3) + 3','3 − 1')+' = <b>'+F(9,2)+'</b>'],
+['Bentuk 0/0','<div class=box>Jika substitusi menghasilkan <b>0/0</b>, itu <b>bentuk tak tentu</b>: nilainya belum bisa disimpulkan. Fungsi harus disederhanakan (pemfaktoran atau merasionalkan).</div><b>Contoh:</b> '+Lm('4',F('x² − 16','x − 4'))+'<br>Substitusi: '+F('16 − 16','4 − 4')+' = 0/0 → tak tentu, gunakan metode lain.<br><br>Bentuk tak tentu lain: ∞/∞, ∞ − ∞, 0 · ∞.'],
+['Pemfaktoran','<div class=box>Langkah: (1) substitusi, jika 0/0 → (2) faktorkan pembilang/penyebut → (3) coret faktor sama → (4) substitusi lagi.<br>Rumus: a² − b² = (a − b)(a + b)</div><b>Contoh 1:</b> '+Lm('3',F('x² − 9','x − 3'))+' = '+Lm('3',F('(x−3)(x+3)','x − 3'))+' = '+Lm('3','(x + 3)')+' = <b>6</b><br><br><b>Contoh 2:</b> '+Lm('2',F('x² − 5x + 6','x − 2'))+' = '+Lm('2','(x − 3)')+' = <b>−1</b>'],
+['Merasionalkan','<div class=box>Untuk bentuk akar, kalikan dengan <b>sekawan</b>: sekawan dari (√a − b) adalah (√a + b).<br>(√a − b)(√a + b) = a − b²</div><b>Contoh 1:</b> '+Lm('4',F('x − 4','√x − 2'))+'<br>= '+Lm('4',F('(x−4)(√x+2)','(x−4)'))+' = '+Lm('4','(√x + 2)')+' = <b>4</b><br><br><b>Contoh 2:</b> '+Lm('0',F('x','√(x+9) − 3'))+'<br>= '+Lm('0',F('x(√(x+9)+3)','x'))+' = 3 + 3 = <b>6</b>'],
+['Ringkasan','<div class=box>1️⃣ Substitusi langsung.<br>2️⃣ Hasil bilangan biasa → selesai.<br>3️⃣ Hasil 0/0 → ada bentuk akar? Rasionalkan. Tidak ada akar? Faktorkan.<br>4️⃣ Sederhanakan, lalu substitusi lagi.</div>']];
+const AC=[['first','🌱','Langkah Pertama','Jawab benar soal pertama'],['streak','🔥','Beruntun 3','3 jawaban benar berturut-turut'],['perfect','💎','Level Sempurna','Selesaikan level tanpa salah'],['boss','🐉','Penakluk Boss','Kalahkan Final Boss'],['score','🏆','Master Limit','Raih skor minimal 150'],['read','📖','Kutu Buku','Buka semua tab materi']];
+const RQ=['Apa yang kamu pelajari dari permainan ini?','Metode penyelesaian limit apa yang paling mudah kamu pahami?','Materi apa yang masih sulit dipahami?','Seberapa percaya diri kamu dalam menyelesaikan soal limit aljabar?'];
+let S,cur,qs,qi,ord,lock,wr,base,seen=new Set(),R=[],snd=true,ac,mt;
+function init(){S={name:S?S.name:'',score:0,lives:3,streak:0,unlocked:1,stars:{},ach:{},end:0}}init();
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==id));$('top').style.display=id=='s-start'?'none':'flex';upd();scrollTo(0,0)}
+function upd(){$('tn').textContent='🧙 '+S.name;$('ts').textContent='⭐ Skor: '+S.score}
+function tone(f,d=.15,t='sine',v=.15,at=0){if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=t;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.frequency.value=f;o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}}
+function music(){clearInterval(mt);if(!snd)return;let i=0,n=[262,330,392,330,294,349,440,349];mt=setInterval(()=>tone(n[i++%8],.35,'triangle',.04),450)}
+function togSnd(){snd=!snd;$('sb').textContent=snd?'🔊':'🔇';music()}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2600)}
+function give(k){if(S.ach[k])return;S.ach[k]=1;const a=AC.find(x=>x[0]==k);toast(a[1]+' Pencapaian: '+a[2]+'!');tone(660,.1,'square',.1);tone(880,.2,'square',.1,.1)}
+function fly(e){for(let i=0;i<8;i++){const s=document.createElement('div');s.className='fly';s.textContent=e;s.style.left=(10+Math.random()*80)+'vw';s.style.top=(50+Math.random()*30)+'vh';document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}}
+function modal(h){$('mc').innerHTML=h;$('modal').classList.add('on')}function close(){$('modal').classList.remove('on')}
+function begin(){const n=$('nm').value.trim();if(!n){$('nm').focus();$('nm').classList.add('sh');return}S.name=n;music();tone(520,.2);show('s-menu')}
+function openMap(){const m=$('map');m.innerHTML='';LV.forEach((l,i)=>{const n=i+1,b=document.createElement('button'),ok=n<=S.unlocked;b.className='node'+(ok?'':' lock')+(n==S.unlocked?' cur':'');b.innerHTML=(n==S.unlocked?'<span class=hero>🧙‍♂️</span>':'')+`<span class=i>${ok?l[1]:'🔒'}</span>${n==6?'':'Level '+n}<br>${l[0]}<br><small>${l[3]}</small><br>${'⭐'.repeat(S.stars[n]||0)}`;b.onclick=()=>ok?startLevel(n):toast('🔒 Selesaikan level sebelumnya dulu!');m.appendChild(b)});show('s-map')}
+function startLevel(n){close();cur=n;qs=Q.filter(q=>q.l==n);qi=0;S.lives=3;wr=0;base=S.score;S.streak=0;$('mon').textContent=LV[n-1][2];$('mon').className='';$('hpb').style.display=n==6?'block':'none';show('s-game');load()}
+function sh(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function load(){const q=qs[qi];lock=false;ord=sh([0,1,2,3]);$('fb').innerHTML='';$('qt').innerHTML=q.q;
+$('gl').textContent=(cur==6?'🐉 ':'Level '+cur+': ')+LV[cur-1][0];$('gh').textContent='❤️'.repeat(S.lives)+'🖤'.repeat(3-S.lives);$('gsc').textContent='⭐ '+S.score+' | Soal '+(qi+1)+'/'+qs.length;
+$('pf').style.width=(qi/qs.length*100)+'%';$('hpf').style.width=((qs.length-qi)/qs.length*100)+'%';
+$('opts').innerHTML=ord.map((o,i)=>`<button class=opt onclick="ans(${i})"><b>${'ABCD'[i]}.</b> ${q.o[o]}</button>`).join('')}
+function ans(i){if(lock)return;lock=true;const q=qs[qi],ok=ord[i]==q.a,bs=document.querySelectorAll('.opt');bs.forEach((b,k)=>{b.disabled=true;if(ord[k]==q.a)b.classList.add('ok')});
+if(ok){S.streak++;S.score+=10+(S.streak>=3?5:0);tone(523,.12);tone(659,.12,'sine',.15,.1);tone(784,.2,'sine',.15,.2);$('hero').className='atk';$('mon').className='hit';fly('⭐');give('first');if(S.streak>=3)give('streak')}
+else{bs[i].classList.add('no');S.streak=0;S.lives--;wr++;tone(200,.3,'sawtooth',.12);$('hero').className='sh'}
+setTimeout(()=>{$('hero').className='';$('mon').className=''},600);
+$('gh').textContent='❤️'.repeat(Math.max(S.lives,0))+'🖤'.repeat(3-Math.max(S.lives,0));$('gsc').textContent='⭐ '+S.score+' | Soal '+(qi+1)+'/'+qs.length;upd();
+$('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'✅ Benar! Hebat, '+S.name+'!'+(S.streak>=3?' 🔥 Bonus beruntun +5':''):'❌ Belum tepat. Jangan menyerah!'}</b><br><b>Pembahasan:</b> ${q.e}</div><button class="btn g" onclick="next()">${S.lives<=0||qi+1>=qs.length?'Lanjut ➡️':'Soal Berikutnya ➡️'}</button>`}
+function next(){if(S.lives<=0){tone(150,.5,'sawtooth');modal('<div class=big>💀</div><h2>Nyawa Habis!</h2><p>Jangan menyerah, baca materi lalu coba lagi.</p><button class="btn g" onclick="S.score=base;startLevel(cur)">🔄 Ulangi Level</button><button class="btn b" onclick="S.score=base;close();openMat()">📖 Baca Materi</button><button class="btn" onclick="S.score=base;close();openMap()">🗺️ Peta</button>');return}
+if(qi+1<qs.length){qi++;load();return}
+$('pf').style.width='100%';$('hpf').style.width='0%';const st=Math.max(1,S.lives);S.stars[cur]=Math.max(S.stars[cur]||0,st);if(wr==0)give('perfect');S.unlocked=Math.max(S.unlocked,Math.min(cur+1,6));
+[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.15,i*.12));fly('🎉');
+if(cur==6){give('boss');return result()}
+modal(`<div class=big>🎉</div><h2>Level ${cur} Selesai!</h2><p>${'⭐'.repeat(st)} · Skor: ${S.score}</p><p>🔓 Level ${cur+1} terbuka!</p><button class="btn g" onclick="startLevel(${cur+1})">➡️ Level ${cur+1}</button><button class="btn" onclick="close();openMap()">🗺️ Peta</button>`)}
+function result(){close();if(S.score>=150)give('score');$('rn').textContent='Selamat, '+S.name+'!';$('rs').textContent='⭐ Skor Akhir: '+S.score+' · Bintang: '+Object.values(S.stars).reduce((a,b)=>a+b,0)+'/18';
+$('rr').textContent=S.score>=150?'🏅 Peringkat: Master Limit!':S.score>=100?'🥈 Peringkat: Petualang Hebat':'🥉 Peringkat: Petualang Berani, terus berlatih!';alist('rach');show('s-res')}
+function alist(id){$(id).innerHTML=AC.map(a=>`<div class="ach ${S.ach[a[0]]?'got':''}"><span>${a[1]}</span><div><b>${a[2]}</b><br><small>${a[3]}</small></div></div>`).join('')}
+function openAch(){alist('alist');show('s-ach')}
+function openMat(){$('tabs').innerHTML=M.map((m,i)=>`<button onclick="tab(${i})" id="t${i}">${m[0]}</button>`).join('');tab(0);show('s-mat')}
+function tab(i){seen.add(i);document.querySelectorAll('.tabs button').forEach((b,k)=>b.classList.toggle('on',k==i));$('mbody').innerHTML='<h3>'+M[i][0]+'</h3>'+M[i][1];if(seen.size==M.length)give('read')}
+function openRef(){R=[];$('rf').innerHTML=RQ.map((q,i)=>`<p><b>${i+1}. ${q}</b></p><textarea rows=2 id="ra${i}" placeholder="Tulis jawabanmu..."></textarea><div class=rate>Nilai: ${[1,2,3,4,5].map(n=>`<button onclick="rate(${i},${n},this)">${n}</button>`).join('')}</div>`).join('');show('s-ref')}
+function rate(i,n,b){R[i]=n;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tone(400+n*80,.1)}
+function sendRef(){const h=RQ.map((q,i)=>`<p><b>${q}</b><br>${($('ra'+i).value||'-').replace(/</g,'&lt;')}<br>Skala: ${R[i]?R[i]+'/5':'-'}</p>`).join('');tone(784,.3);fly('💜');
+$('rf').innerHTML=`<div class=big>💜</div><h2>Terima kasih, ${S.name}!</h2>${h}`;document.querySelector('#s-ref .btn').outerHTML='<button class="btn g" onclick="show(\'s-res\')">🏆 Lihat Hasil Akhir</button>'}
+function reset(){const n=S.name;S=null;init();S.name=n;openMap()}
+</script></body></html>
